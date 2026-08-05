@@ -2751,8 +2751,8 @@ function applyTheme(theme) {
 }
 
 function initTheme() {
-  var saved = localStorage.getItem("ms_theme") || "default";
-  if (THEME_LIST.indexOf(saved) === -1) saved = "default";
+  var saved = localStorage.getItem("ms_theme") || "miley";
+  if (THEME_LIST.indexOf(saved) === -1) saved = "miley";
   applyTheme(saved);
 }
 
