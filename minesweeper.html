@@ -4842,14 +4842,16 @@ qs("tab-register").addEventListener("click", function () { switchAuthTab("regist
 function renderAccountTag() {
   var tag = qs("account-tag");
   tag.innerHTML = "";
+  // show saved avatar if present, even when not logged in
+  var avatarData = localStorage.getItem("ms_avatar");
+  if (avatarData) {
+    var avatarImg = document.createElement("img");
+    avatarImg.src = avatarData;
+    avatarImg.className = "avatar-preview";
+    avatarImg.alt = "Avatar";
+    tag.appendChild(avatarImg);
+  }
   if (session.username) {
-    var avatarData = localStorage.getItem("ms_avatar");
-    if (avatarData) {
-      var avatarImg = document.createElement("img");
-      avatarImg.src = avatarData;
-      avatarImg.className = "avatar-preview";
-      tag.appendChild(avatarImg);
-    }
     var span = document.createElement("span");
     span.textContent = "USER: " + session.username;
     var logout = document.createElement("button");
@@ -4922,8 +4924,13 @@ function initAvatarMaker() {
     octx.imageSmoothingEnabled = false;
     octx.drawImage(canvas, 0, 0, out.width, out.height);
     var data = out.toDataURL('image/png');
-    localStorage.setItem('ms_avatar', data);
-    renderAccountTag(); renderAvatarPreviewFromStorage();
+    try {
+      localStorage.setItem('ms_avatar', data);
+      renderAccountTag(); renderAvatarPreviewFromStorage();
+    } catch (e) {
+      console.error('Could not save avatar to localStorage', e);
+      alert('Could not save avatar locally (storage quota?).');
+    }
   });
   // load existing avatar into canvas
   var existing = localStorage.getItem('ms_avatar');
