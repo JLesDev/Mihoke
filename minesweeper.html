@@ -143,6 +143,107 @@ body.theme-pastel .lock-node {
 .theme-container:focus-within .theme-menu,
 .theme-menu:hover { opacity: 1; transform: translateX(0); visibility: visible; }
 .theme-menu button { width: 100%; text-align: left; padding: 6px 8px; }
+
+.outlook-disguise {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #f3f2f1;
+  color: #1b1b1b;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+.outlook-disguise.active {
+  display: block;
+}
+.outlook-disguise .outlook-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.outlook-disguise .outlook-header {
+  background: #0067b8;
+  color: #fff;
+  padding: 18px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.outlook-disguise .outlook-header .logo {
+  font-size: 18px;
+  font-weight: 700;
+}
+.outlook-disguise .outlook-header .fake-search {
+  background: rgba(255,255,255,0.2);
+  border-radius: 6px;
+  padding: 10px 14px;
+  min-width: 320px;
+  color: #f3f2f1;
+}
+.outlook-disguise .outlook-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 12px;
+  padding: 18px;
+}
+.outlook-disguise .outlook-sidebar,
+.outlook-disguise .outlook-main {
+  background: #fff;
+  border: 1px solid #d1d1d1;
+  border-radius: 10px;
+}
+.outlook-disguise .outlook-sidebar {
+  padding: 16px;
+}
+.outlook-disguise .outlook-sidebar div,
+.outlook-disguise .outlook-main div {
+  margin-bottom: 12px;
+}
+.outlook-disguise .outlook-sidebar .folder {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f5f5f5;
+  color: #202124;
+}
+.outlook-disguise .outlook-main {
+  padding: 16px;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 12px;
+}
+.outlook-disguise .message-row {
+  display: grid;
+  grid-template-columns: 32px 1fr 130px 90px;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid #e6e6e6;
+}
+.outlook-disguise .message-row:nth-child(even) {
+  background: #f8f8f8;
+}
+.outlook-disguise .message-row .subject {
+  font-weight: 600;
+}
+.outlook-disguise .message-row .preview {
+  color: #5f6368;
+}
+.outlook-disguise .outlook-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.outlook-disguise .outlook-close {
+  background: #e6e6e6;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+.outlook-disguise .outlook-close:hover {
+  background: #d4d4d4;
+}
   --readout-bg: #02343F;
   --readout-fg: #F0EDCC;
   --grid-line: #E3DFB8;
@@ -1662,6 +1763,32 @@ input[type="range"]::-moz-range-thumb {
       </div>
     </div>
     <div class="account-tag" id="account-tag"></div>
+  </div>
+</div>
+<div class="outlook-disguise" id="outlook-disguise">
+  <div class="outlook-shell">
+    <div class="outlook-header">
+      <div class="logo">Outlook</div>
+      <div class="fake-search">Search inbox</div>
+      <button class="outlook-close" id="outlook-close">Close</button>
+    </div>
+    <div class="outlook-body">
+      <div class="outlook-sidebar">
+        <div class="folder">Inbox</div>
+        <div class="folder">Drafts</div>
+        <div class="folder">Sent Items</div>
+        <div class="folder">Deleted Items</div>
+        <div class="folder">Junk Email</div>
+      </div>
+      <div class="outlook-main">
+        <div class="message-row"><div></div><div class="subject">Weekly team sync</div><div class="preview">Project status + action items</div><div>2:14 PM</div></div>
+        <div class="message-row"><div></div><div class="subject">Client follow-up</div><div class="preview">Awaiting approval for Q3 materials</div><div>1:02 PM</div></div>
+        <div class="message-row"><div></div><div class="subject">Meeting invite</div><div class="preview">Please join the 3 PM update with leadership</div><div>12:46 PM</div></div>
+        <div class="message-row"><div></div><div class="subject">Weekly report</div><div class="preview">Draft attached for your review</div><div>11:22 AM</div></div>
+        <div class="message-row"><div></div><div class="subject">Service alert</div><div class="preview">Planned maintenance tonight at 9 PM</div><div>10:10 AM</div></div>
+        <div class="outlook-footer"><button class="outlook-close" id="outlook-close-footer">Hide</button></div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -5082,6 +5209,30 @@ var replayParam = new URLSearchParams(location.search).get("replay");
 if (replayParam) {
   loadReplay(replayParam);
 }
+
+function toggleOutlookDisguise() {
+  var disguise = qs('outlook-disguise');
+  if (!disguise) return;
+  disguise.classList.toggle('active');
+}
+
+function hideOutlookDisguise() {
+  var disguise = qs('outlook-disguise');
+  if (!disguise) return;
+  disguise.classList.remove('active');
+}
+
+document.addEventListener('keydown', function(event) {
+  if (event.key.toLowerCase() === 'k' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    var tag = event.target && event.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || event.target.isContentEditable) return;
+    event.preventDefault();
+    toggleOutlookDisguise();
+  }
+});
+
+qs('outlook-close').addEventListener('click', hideOutlookDisguise);
+qs('outlook-close-footer').addEventListener('click', hideOutlookDisguise);
 
 var mapParam = new URLSearchParams(location.search).get("map");
 if (mapParam) {
