@@ -35,6 +35,7 @@
   --cell-gap: 2px;
   --number-font: 'Inter', monospace;
   --number-font-weight: 700;
+  --number-size: 0.76;
   --cell-cursor: pointer;
   --select-bg: #F4EDFF;
   --select-border: #D8CCE8;
@@ -680,7 +681,7 @@ select option {
   align-items: center;
   justify-content: center;
   font-family: var(--number-font);
-  font-size: calc(var(--cell-size) * 0.46);
+  font-size: calc(var(--cell-size) * var(--number-size));
   font-weight: var(--number-font-weight);
   font-variant-numeric: tabular-nums;
   user-select: none;
@@ -1214,6 +1215,263 @@ input[type="range"]::-moz-range-thumb {
   margin-top: 18px;
 }
 
+.size-picker {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.size-field {
+  border: 3px solid var(--ink);
+  padding: 12px 16px;
+  flex: 1;
+  min-width: 220px;
+  background: var(--paper);
+}
+
+.size-field .size-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.size-field .size-field-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.size-field .size-field-value {
+  font-family: 'Inter', monospace;
+  font-weight: 700;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.size-field input[type="range"] {
+  width: 100%;
+}
+
+.size-presets {
+  display: flex;
+  border: 3px solid var(--ink);
+  width: max-content;
+  margin-bottom: 20px;
+}
+
+.size-presets button {
+  border: none;
+  box-shadow: none;
+  border-right: 3px solid var(--ink);
+  font-size: 12px;
+  padding: 10px 14px;
+}
+
+.size-presets button:last-child {
+  border-right: none;
+}
+
+.size-presets button:hover {
+  transform: none;
+  background: var(--paper);
+}
+
+.size-presets button.active {
+  background: var(--ink);
+  color: var(--accent);
+}
+
+.create-mode-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.create-hint {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--ink-soft);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+#create-board .cell {
+  cursor: pointer;
+}
+
+#create-board .cell.mine-placed {
+  background: var(--cell-unrevealed);
+}
+
+#create-board .cell.mine-placed::after {
+  content: "";
+  width: 50%;
+  height: 50%;
+  background: var(--mine-color, var(--ink));
+  transform: rotate(45deg);
+}
+
+.map-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.map-card {
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  padding: 16px;
+  cursor: pointer;
+  box-shadow: 5px 5px 0 var(--ink);
+  transition: transform 0.06s ease-out, box-shadow 0.06s ease-out;
+}
+
+.map-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 var(--ink);
+}
+
+.map-card .map-card-title {
+  font-family: 'Roboto', sans-serif;
+  font-size: 15px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  word-break: break-word;
+}
+
+.map-card .map-card-meta {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--ink-soft);
+  margin-bottom: 10px;
+}
+
+.map-card .map-card-stats {
+  display: flex;
+  gap: 14px;
+  font-family: 'Inter', monospace;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.map-card .map-card-stats span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.gallery-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.gallery-empty {
+  color: var(--ink-soft);
+  letter-spacing: 1px;
+  font-size: 12px;
+  padding: 20px 0;
+  text-align: center;
+}
+
+.map-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.map-detail-meta {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--ink-soft);
+  margin-top: 6px;
+  line-height: 1.8;
+}
+
+.like-btn.liked {
+  background: var(--accent);
+}
+
+#map-detail-board-wrap .cell {
+  cursor: default;
+  pointer-events: none;
+}
+
+.comment-section {
+  margin-top: 24px;
+  border-top: 3px solid var(--ink);
+  padding-top: 18px;
+}
+
+.comment-input-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.comment-input-row input[type="text"] {
+  flex: 1;
+  min-width: 200px;
+  padding: 10px 12px;
+  border: 3px solid var(--ink);
+  font-family: 'Inter', monospace;
+  font-size: 13px;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.comment-input-row input[type="text"]:focus {
+  outline: 3px solid var(--accent);
+  outline-offset: 0;
+}
+
+.comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.comment-item {
+  border: 2px solid var(--grid-line);
+  background: var(--paper);
+  padding: 10px 14px;
+}
+
+.comment-item .comment-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--ink-soft);
+  margin-bottom: 6px;
+}
+
+.comment-item .comment-author {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.comment-item .comment-text {
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
 @media (max-width: 640px) {
   .topbar { flex-direction: column; align-items: flex-start; }
   .console { justify-content: center; }
@@ -1238,6 +1496,9 @@ input[type="range"]::-moz-range-thumb {
   </div>
   <div class="nav">
     <button id="nav-play" class="active">PLAY</button>
+    <button id="nav-create">CREATE</button>
+    <button id="nav-browse">BROWSE</button>
+    <button id="nav-vs">VS</button>
     <button id="nav-leaderboard">LEADERBOARD</button>
     <button id="nav-settings">SETTINGS</button>
     <select id="theme-select">
@@ -1258,6 +1519,10 @@ input[type="range"]::-moz-range-thumb {
 
 <section id="view-game" class="view active">
   <div class="panel">
+    <div class="daily-info" id="vs-race-bar" style="display:none;">
+      <span id="vs-race-status">RACING</span>
+      <span class="daily-status" id="vs-race-opponent"></span>
+    </div>
     <div class="console">
       <div class="readout-group">
         <div class="readout-label">MINES LEFT</div>
@@ -1300,6 +1565,157 @@ input[type="range"]::-moz-range-thumb {
         <button class="ghost" id="share-replay-btn">SHARE REPLAY LINK</button>
       </div>
     </div>
+  </div>
+</section>
+
+<section id="view-create" class="view">
+  <div class="panel" id="create-panel-size">
+    <div class="eyebrow">DESIGN YOUR OWN MINEFIELD</div>
+    <h2 style="margin-bottom:20px;">CREATE MODE</h2>
+
+    <div class="size-presets" id="create-presets">
+      <button data-preset="small" class="active">SMALL 9x9</button>
+      <button data-preset="medium">MEDIUM 16x16</button>
+      <button data-preset="large">LARGE 24x20</button>
+      <button data-preset="custom">CUSTOM</button>
+    </div>
+
+    <div class="size-picker">
+      <div class="size-field">
+        <div class="size-field-head">
+          <span class="size-field-label">WIDTH (COLUMNS)</span>
+          <span class="size-field-value" id="create-cols-value">9</span>
+        </div>
+        <input type="range" id="create-cols" min="4" max="40" step="1" value="9">
+      </div>
+      <div class="size-field">
+        <div class="size-field-head">
+          <span class="size-field-label">HEIGHT (ROWS)</span>
+          <span class="size-field-value" id="create-rows-value">9</span>
+        </div>
+        <input type="range" id="create-rows" min="4" max="30" step="1" value="9">
+      </div>
+    </div>
+
+    <div class="auth-actions" style="justify-content:flex-start;">
+      <button class="primary" id="create-generate-btn">BUILD GRID</button>
+    </div>
+    <div class="message-line" id="create-size-message"></div>
+  </div>
+
+  <div class="panel" id="create-panel-place" style="display:none;">
+    <div class="create-mode-toolbar">
+      <div class="eyebrow" id="create-place-eyebrow">CLICK CELLS TO PLACE MINES</div>
+      <div class="readout-group">
+        <div class="readout-label">MINES PLACED</div>
+        <div class="readout" id="create-mine-counter">000</div>
+      </div>
+    </div>
+    <div class="create-hint">CLICK A CELL TO ARM OR DISARM A MINE. THERE IS NO LIMIT OTHER THAN LEAVING AT LEAST ONE SAFE CELL.</div>
+    <div class="field" style="max-width:360px;">
+      <label>MAP TITLE (OPTIONAL)</label>
+      <input type="text" id="create-title-input" maxlength="40" autocomplete="off" placeholder="MAP TITLE">
+    </div>
+    <div class="board-wrap" id="create-board-wrap">
+      <div class="board" id="create-board"></div>
+    </div>
+    <div class="auth-actions" style="margin-top:18px;">
+      <button class="ghost" id="create-clear-btn">CLEAR MINES</button>
+      <button class="ghost" id="create-back-btn">CHANGE SIZE</button>
+      <button class="ghost" id="create-save-btn" disabled>SAVE &amp; SHARE MAP</button>
+      <button class="primary" id="create-play-btn" disabled>PLAY THIS MAP</button>
+    </div>
+    <div class="message-line" id="create-place-message"></div>
+  </div>
+</section>
+
+<section id="view-browse" class="view">
+  <div class="panel">
+    <div class="eyebrow">NO DICKS PLS</div>
+    <h2 style="margin-bottom:20px;">BROWSE MAPS</h2>
+    <div class="gallery-toolbar">
+      <div class="tabs" id="browse-sort-tabs">
+        <button data-sort="recent" class="active">NEWEST</button>
+        <button data-sort="likes">MOST LIKED</button>
+      </div>
+      <button class="ghost" id="browse-refresh-btn">REFRESH</button>
+    </div>
+    <div class="map-gallery-grid" id="browse-gallery"></div>
+    <div class="gallery-empty" id="browse-empty" style="display:none;">NO MAPS SHARED YET, BE THE FIRST IN CREATE MODE</div>
+    <div class="message-line" id="browse-message"></div>
+    <div class="auth-actions" id="browse-load-more-wrap" style="display:none;">
+      <button class="ghost" id="browse-load-more-btn">LOAD MORE</button>
+    </div>
+  </div>
+</section>
+
+<section id="view-map-detail" class="view">
+  <div class="panel">
+    <button class="ghost" id="map-detail-back-btn" style="margin-bottom:18px;">&lt; BACK TO BROWSE</button>
+    <div class="map-detail-header">
+      <div>
+        <div class="eyebrow" id="map-detail-title">MAP</div>
+        <div class="map-detail-meta" id="map-detail-meta"></div>
+      </div>
+      <div class="auth-actions" style="margin:0;">
+        <button class="ghost like-btn" id="map-detail-like-btn">♥ LIKE <span id="map-detail-like-count">0</span></button>
+        <button class="primary" id="map-detail-play-btn">PLAY THIS MAP</button>
+      </div>
+    </div>
+    <div class="board-wrap" id="map-detail-board-wrap">
+      <div class="board" id="map-detail-board"></div>
+    </div>
+    <div class="create-hint">MINE POSITIONS ARE HIDDEN, THIS IS JUST THE FIELD SHAPE. PLAY IT TO FIND OUT WHERE THEY ARE.</div>
+    <div class="message-line" id="map-detail-message"></div>
+
+    <div class="comment-section">
+      <div class="eyebrow" style="margin-bottom:14px;">COMMENTS</div>
+      <div class="comment-input-row">
+        <input type="text" id="comment-input" maxlength="280" placeholder="LOG IN TO LEAVE A COMMENT" autocomplete="off">
+        <button class="primary" id="comment-submit-btn">POST</button>
+      </div>
+      <div class="comment-list" id="comment-list"></div>
+      <div class="message-line" id="comment-message"></div>
+    </div>
+  </div>
+</section>
+
+<section id="view-vs" class="view">
+  <div class="panel auth-wrap">
+    <div class="eyebrow">VS MODE WAS DESIGNED ON WURUNDJERI LAND</div>
+    <h2 style="margin-bottom:20px;">VS MODE</h2>
+
+    <div id="vs-setup">
+      <div class="field">
+        <label>YOUR NAME (NO SILLY ONES)</label>
+        <input type="text" id="vs-name-input" autocomplete="off" maxlength="24">
+      </div>
+      <div class="field">
+        <label>LOBBY CODE</label>
+        <input type="text" id="vs-code-input" autocomplete="off" placeholder="e.g. AB12C" maxlength="5" style="text-transform:uppercase;">
+      </div>
+      <div class="auth-actions">
+        <button class="primary" id="vs-create-btn">CREATE LOBBY</button>
+        <button class="ghost" id="vs-join-btn">JOIN LOBBY</button>
+      </div>
+    </div>
+
+    <div id="vs-lobby" style="display:none;">
+      <div class="daily-info" style="display:flex;">
+        <span>LOBBY CODE</span>
+        <span class="daily-status" id="vs-lobby-code"></span>
+      </div>
+      <table style="margin-bottom:18px;">
+        <thead><tr><th>PLAYER</th><th>STATUS</th></tr></thead>
+        <tbody id="vs-player-list"></tbody>
+      </table>
+      <div class="auth-actions">
+        <button class="primary" id="vs-ready-btn">READY UP</button>
+        <button class="ghost" id="vs-leave-btn">LEAVE LOBBY</button>
+      </div>
+    </div>
+
+    <div class="message-line" id="vs-message"></div>
   </div>
 </section>
 
@@ -1421,6 +1837,9 @@ input[type="range"]::-moz-range-thumb {
               <option value="900">BLACK</option>
             </select>
           </span>
+        </label>
+        <label class="setting-row">NUMBER SIZE
+          <span class="setting-control"><input type="range" id="set-number-size" min="0.30" max="1.00" step="0.02"><span class="setting-value" id="val-number-size">76%</span></span>
         </label>
       </div>
     </div>
@@ -1579,7 +1998,8 @@ var game = {
   liveCount: 80,
   isDaily: false,
   dailyKey: null,
-  dailyShapeLabel: ""
+  dailyShapeLabel: "",
+  fixedMinePositions: null
 };
 
 var DEFAULT_SETTINGS = {
@@ -1590,6 +2010,7 @@ var DEFAULT_SETTINGS = {
   cellGap: 2,
   numberFont: "'Inter', monospace",
   numberWeight: "700",
+  numberSize: 0.76,
   accent: "",
   ink: "",
   flagColor: "",
@@ -1672,14 +2093,19 @@ function formatDate(ts) {
 }
 
 function showView(name) {
-  ["view-game", "view-leaderboard", "view-auth", "view-settings", "view-replay"].forEach(function (id) {
+  ["view-game", "view-leaderboard", "view-auth", "view-settings", "view-replay", "view-create", "view-browse", "view-map-detail", "view-vs"].forEach(function (id) {
     qs(id).classList.toggle("active", id === "view-" + name);
   });
   qs("nav-play").classList.toggle("active", name === "game");
+  qs("nav-create").classList.toggle("active", name === "create");
+  qs("nav-browse").classList.toggle("active", name === "browse" || name === "map-detail");
+  qs("nav-vs").classList.toggle("active", name === "vs");
   qs("nav-leaderboard").classList.toggle("active", name === "leaderboard");
   qs("nav-settings").classList.toggle("active", name === "settings");
   if (name === "leaderboard") loadLeaderboard(currentLeaderboardDifficulty);
   if (name === "settings") populateSettingsControls();
+  if (name === "browse") loadMapGallery(true);
+  if (name === "vs" && session.username && !qs("vs-name-input").value) qs("vs-name-input").value = session.username;
 }
 
 function neighborsOf(index, cols, rows) {
@@ -2028,6 +2454,7 @@ function startGameCore(difficultyKey, cols, rows, mines, mask) {
   game.explodedIndex = -1;
   game.minePositions = [];
   game.replayLog = [];
+  game.fixedMinePositions = null;
   stopTimer();
   applyCellSize();
   buildGridDom();
@@ -2091,18 +2518,25 @@ setInterval(function () {
 }, 1000);
 
 function placeMines(excludeIndex) {
-  var excluded = new Set(neighbors(excludeIndex));
-  excluded.add(excludeIndex);
-  var available = [];
-  for (var i = 0; i < game.cells.length; i++) {
-    if (!excluded.has(i) && !game.cells[i].void) available.push(i);
-  }
-  game.minePositions = [];
-  for (var m = 0; m < game.mines && available.length > 0; m++) {
-    var pick = Math.floor(Math.random() * available.length);
-    var mineIndex = available.splice(pick, 1)[0];
-    game.cells[mineIndex].mine = true;
-    game.minePositions.push(mineIndex);
+  if (game.fixedMinePositions) {
+    game.minePositions = game.fixedMinePositions.slice();
+    game.minePositions.forEach(function (idx) {
+      if (game.cells[idx]) game.cells[idx].mine = true;
+    });
+  } else {
+    var excluded = new Set(neighbors(excludeIndex));
+    excluded.add(excludeIndex);
+    var available = [];
+    for (var i = 0; i < game.cells.length; i++) {
+      if (!excluded.has(i) && !game.cells[i].void) available.push(i);
+    }
+    game.minePositions = [];
+    for (var m = 0; m < game.mines && available.length > 0; m++) {
+      var pick = Math.floor(Math.random() * available.length);
+      var mineIndex = available.splice(pick, 1)[0];
+      game.cells[mineIndex].mine = true;
+      game.minePositions.push(mineIndex);
+    }
   }
   for (var j = 0; j < game.cells.length; j++) {
     if (game.cells[j].mine || game.cells[j].void) continue;
@@ -2216,10 +2650,17 @@ function triggerWin() {
   var banner = qs("result-banner");
   banner.classList.add("show", "won");
   banner.classList.remove("lost");
-  qs("result-title").textContent = game.isDaily ? "DAILY CHALLENGE CLEARED" : "FIELD CLEARED";
+  qs("result-title").textContent = game.isDaily ? "DAILY CHALLENGE CLEARED" : (vs.racing ? "YOU CLEARED THE FIELD" : "FIELD CLEARED");
   qs("result-time").textContent = formatTime(game.elapsedMs);
   var shareBtn = qs("share-replay-btn");
-  if (shareBtn) shareBtn.style.display = game.isDaily ? "none" : "";
+  if (shareBtn) shareBtn.style.display = (game.isDaily || vs.racing) ? "none" : "";
+  if (vs.racing) {
+    vsSend({ type: "finish", result: "won", timeMs: Math.round(game.elapsedMs) });
+    qs("result-message").textContent = "WAITING FOR OPPONENT...";
+    vs.racing = false;
+    qs("vs-race-status").textContent = "YOU FINISHED, WAITING ON OPPONENT";
+    return;
+  }
   if (game.isDaily) {
     var doneKey = "ms_daily_done_" + game.dailyKey;
     var prevBest = parseFloat(localStorage.getItem(doneKey));
@@ -2248,11 +2689,17 @@ function triggerLoss(explodedIndex) {
   var banner = qs("result-banner");
   banner.classList.add("show", "lost");
   banner.classList.remove("won");
-  qs("result-title").textContent = game.isDaily ? "DAILY CHALLENGE DETONATED" : "FIELD DETONATED";
+  qs("result-title").textContent = game.isDaily ? "DAILY CHALLENGE DETONATED" : (vs.racing ? "YOU HIT A MINE" : "FIELD DETONATED");
   qs("result-time").textContent = formatTime(game.elapsedMs);
   qs("result-message").textContent = "RESET TO TRY AGAIN";
   var shareBtn = qs("share-replay-btn");
-  if (shareBtn) shareBtn.style.display = game.isDaily ? "none" : "";
+  if (shareBtn) shareBtn.style.display = (game.isDaily || vs.racing) ? "none" : "";
+  if (vs.racing) {
+    vsSend({ type: "finish", result: "lost", timeMs: Math.round(game.elapsedMs) });
+    qs("result-message").textContent = "WAITING FOR OPPONENT...";
+    vs.racing = false;
+    qs("vs-race-status").textContent = "YOU DETONATED, WAITING ON OPPONENT";
+  }
 }
 
 function submitScore(difficulty, timeMs) {
@@ -2738,8 +3185,624 @@ qs("status-console").addEventListener("click", function () {
 });
 
 qs("nav-play").addEventListener("click", function () { showView("game"); });
+qs("nav-create").addEventListener("click", function () { showView("create"); });
+qs("nav-browse").addEventListener("click", function () { showView("browse"); });
+qs("nav-vs").addEventListener("click", function () { showView("vs"); });
+
+/* ---------- VS Mode: lobby + live race ---------- */
+
+var WS_BASE = API_BASE.replace(/^http/, "ws");
+
+var vs = {
+  ws: null,
+  code: null,
+  myId: null,
+  players: [],
+  status: "idle",
+  racing: false,
+  board: null
+};
+
+function vsSend(obj) {
+  if (vs.ws && vs.ws.readyState === WebSocket.OPEN) vs.ws.send(JSON.stringify(obj));
+}
+
+function vsResetToSetup(message) {
+  if (vs.ws) { try { vs.ws.close(); } catch (e) {} }
+  vs.ws = null;
+  vs.code = null;
+  vs.myId = null;
+  vs.players = [];
+  vs.status = "idle";
+  vs.racing = false;
+  vs.board = null;
+  qs("vs-setup").style.display = "";
+  qs("vs-lobby").style.display = "none";
+  qs("vs-race-bar").style.display = "none";
+  var msg = qs("vs-message");
+  msg.textContent = message || "";
+  msg.className = message ? "message-line error" : "message-line";
+}
+
+function vsRenderPlayers() {
+  var body = qs("vs-player-list");
+  body.innerHTML = "";
+  vs.players.forEach(function (p) {
+    var status = "WAITING";
+    if (p.finished) status = p.result === "won" ? "FINISHED, CLEARED " + formatTime(p.timeMs) : "FINISHED, DETONATED";
+    else if (vs.status === "racing") status = "RACING";
+    else if (p.ready) status = "READY";
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + escapeHtml(p.username) + (p.id === vs.myId ? " (YOU)" : "") + "</td><td>" + status + "</td>";
+    body.appendChild(tr);
+  });
+  var readyBtn = qs("vs-ready-btn");
+  var me = vs.players.find(function (p) { return p.id === vs.myId; });
+  if (me) readyBtn.textContent = me.ready ? "CANCEL READY" : "READY UP";
+}
+
+function vsConnect(code, username) {
+  vsResetToSetup();
+  qs("vs-message").textContent = "CONNECTING...";
+  var socket = new WebSocket(WS_BASE + "/api/vs/" + code + "/socket?username=" + encodeURIComponent(username));
+  vs.ws = socket;
+  vs.code = code;
+
+  socket.addEventListener("open", function () {
+    qs("vs-setup").style.display = "none";
+    qs("vs-lobby").style.display = "";
+    qs("vs-lobby-code").textContent = code;
+    qs("vs-message").textContent = "";
+  });
+
+  socket.addEventListener("message", function (event) {
+    var msg;
+    try { msg = JSON.parse(event.data); } catch (e) { return; }
+    vsHandleMessage(msg);
+  });
+
+  socket.addEventListener("close", function () {
+    if (vs.status !== "idle") vsResetToSetup("DISCONNECTED FROM LOBBY");
+  });
+
+  socket.addEventListener("error", function () {
+    vsResetToSetup("COULD NOT CONNECT TO LOBBY");
+  });
+}
+
+function vsHandleMessage(msg) {
+  if (msg.type === "joined") {
+    vs.myId = msg.you.id;
+    vs.players = msg.players;
+    vs.status = "waiting";
+    vsRenderPlayers();
+  } else if (msg.type === "player_joined" || msg.type === "player_ready") {
+    vs.players = msg.players;
+    vsRenderPlayers();
+  } else if (msg.type === "opponent_left") {
+    vs.players = msg.players;
+    vs.status = "waiting";
+    vsRenderPlayers();
+    qs("vs-message").textContent = "OPPONENT LEFT THE LOBBY";
+    qs("vs-message").className = "message-line error";
+  } else if (msg.type === "start") {
+    vs.status = "countdown";
+    vs.board = { cols: msg.cols, rows: msg.rows, mines: msg.minePositions };
+    var delay = Math.max(0, msg.startAt - Date.now());
+    qs("vs-message").textContent = "MATCH FOUND, STARTING...";
+    qs("vs-message").className = "message-line ok";
+    setTimeout(function () { vsStartRace(); }, delay);
+  } else if (msg.type === "opponent_finished") {
+    vs.players = msg.players;
+    var opponent = vs.players.find(function (p) { return p.id !== vs.myId; });
+    if (opponent && opponent.finished) {
+      var text = opponent.username + ": " + (opponent.result === "won" ? "CLEARED " + formatTime(opponent.timeMs) : "DETONATED");
+      qs("vs-race-opponent").textContent = text;
+    }
+    vsRenderPlayers();
+  } else if (msg.type === "game_over") {
+    vs.players = msg.players;
+    vs.status = "waiting";
+    vs.racing = false;
+    var winner = vs.players.find(function (p) { return p.id === msg.winnerId; });
+    var text;
+    if (!msg.winnerId) text = "IT'S A TIE, BOTH DETONATED";
+    else if (msg.winnerId === vs.myId) text = "YOU WON THE RACE";
+    else text = (winner ? winner.username : "OPPONENT") + " WON THE RACE";
+    showView("vs");
+    vsRenderPlayers();
+    qs("vs-message").textContent = text;
+    qs("vs-message").className = "message-line ok";
+  }
+}
+
+function vsStartRace() {
+  vs.status = "racing";
+  vs.racing = true;
+  startCustomGame(vs.board.cols, vs.board.rows, new Set(vs.board.mines));
+  showView("game");
+  qs("vs-race-bar").style.display = "flex";
+  qs("vs-race-status").textContent = "RACING, GO!";
+  qs("vs-race-opponent").textContent = "OPPONENT: RACING";
+}
+
+qs("vs-create-btn").addEventListener("click", function () {
+  var username = qs("vs-name-input").value.trim() || session.username || "GUEST";
+  qs("vs-message").textContent = "CREATING LOBBY...";
+  qs("vs-message").className = "message-line";
+  apiRequest("/api/vs/create", "POST", null, false).then(function (data) {
+    vsConnect(data.code, username);
+  }).catch(function (err) {
+    qs("vs-message").textContent = "COULD NOT CREATE LOBBY: " + err.message;
+    qs("vs-message").className = "message-line error";
+  });
+});
+
+qs("vs-join-btn").addEventListener("click", function () {
+  var username = qs("vs-name-input").value.trim() || session.username || "GUEST";
+  var code = qs("vs-code-input").value.trim().toUpperCase();
+  if (!code) {
+    qs("vs-message").textContent = "ENTER A LOBBY CODE TO JOIN";
+    qs("vs-message").className = "message-line error";
+    return;
+  }
+  vsConnect(code, username);
+});
+
+qs("vs-ready-btn").addEventListener("click", function () {
+  var me = vs.players.find(function (p) { return p.id === vs.myId; });
+  if (me && me.ready) vsSend({ type: "unready" });
+  else vsSend({ type: "ready" });
+});
+
+qs("vs-leave-btn").addEventListener("click", function () {
+  vsResetToSetup();
+});
 qs("nav-leaderboard").addEventListener("click", function () { showView("leaderboard"); });
 qs("nav-settings").addEventListener("click", function () { showView("settings"); });
+
+/* ---------- Create Mode ---------- */
+
+var CREATE_PRESETS = {
+  small: { cols: 9, rows: 9 },
+  medium: { cols: 16, rows: 16 },
+  large: { cols: 24, rows: 20 }
+};
+
+var creator = {
+  cols: 9,
+  rows: 9,
+  cellEls: [],
+  mines: new Set()
+};
+
+function updateCreateSizeReadouts() {
+  qs("create-cols-value").textContent = creator.cols;
+  qs("create-rows-value").textContent = creator.rows;
+}
+
+function setCreatePreset(name) {
+  document.querySelectorAll("#create-presets button").forEach(function (btn) {
+    btn.classList.toggle("active", btn.dataset.preset === name);
+  });
+  if (name === "custom") return;
+  var preset = CREATE_PRESETS[name];
+  creator.cols = preset.cols;
+  creator.rows = preset.rows;
+  qs("create-cols").value = preset.cols;
+  qs("create-rows").value = preset.rows;
+  updateCreateSizeReadouts();
+}
+
+function markCustomPreset() {
+  document.querySelectorAll("#create-presets button").forEach(function (btn) {
+    btn.classList.toggle("active", btn.dataset.preset === "custom");
+  });
+}
+
+qs("create-presets").addEventListener("click", function (event) {
+  var btn = event.target.closest("button");
+  if (!btn) return;
+  setCreatePreset(btn.dataset.preset);
+});
+
+qs("create-cols").addEventListener("input", function (e) {
+  creator.cols = parseInt(e.target.value, 10);
+  updateCreateSizeReadouts();
+  markCustomPreset();
+});
+
+qs("create-rows").addEventListener("input", function (e) {
+  creator.rows = parseInt(e.target.value, 10);
+  updateCreateSizeReadouts();
+  markCustomPreset();
+});
+
+function buildCreateGridDom() {
+  var board = qs("create-board");
+  board.innerHTML = "";
+  board.style.gridTemplateColumns = "repeat(" + creator.cols + ", var(--cell-size))";
+  creator.cellEls = [];
+  var fragment = document.createDocumentFragment();
+  for (var i = 0; i < creator.cols * creator.rows; i++) {
+    var div = document.createElement("div");
+    div.className = "cell";
+    div.dataset.index = i;
+    fragment.appendChild(div);
+    creator.cellEls.push(div);
+  }
+  board.appendChild(fragment);
+}
+
+function applyCreateCellSize() {
+  var available = Math.min(window.innerWidth - 64, 1040);
+  var heightBudget = window.innerHeight - 320;
+  var byWidth = Math.floor((available - 32) / creator.cols);
+  var byHeight = Math.floor((heightBudget - 32) / creator.rows);
+  var size = Math.min(byWidth, byHeight);
+  if (!isFinite(size) || size <= 0) size = 24;
+  size = Math.max(10, Math.min(30, size));
+  document.documentElement.style.setProperty("--cell-size", size + "px");
+}
+
+function updateCreateMineCounter() {
+  qs("create-mine-counter").textContent = String(creator.mines.size).padStart(3, "0");
+  var playBtn = qs("create-play-btn");
+  var saveBtn = qs("create-save-btn");
+  var totalCells = creator.cols * creator.rows;
+  var valid = creator.mines.size > 0 && creator.mines.size < totalCells;
+  playBtn.disabled = !valid;
+  saveBtn.disabled = !valid;
+}
+
+function toggleCreateMine(index) {
+  var el = creator.cellEls[index];
+  if (creator.mines.has(index)) {
+    creator.mines.delete(index);
+    el.classList.remove("mine-placed");
+  } else {
+    creator.mines.add(index);
+    el.classList.add("mine-placed");
+  }
+  updateCreateMineCounter();
+}
+
+qs("create-board").addEventListener("click", function (event) {
+  var el = event.target.closest(".cell");
+  if (!el) return;
+  toggleCreateMine(parseInt(el.dataset.index, 10));
+});
+
+qs("create-board").addEventListener("contextmenu", function (event) {
+  event.preventDefault();
+});
+
+qs("create-generate-btn").addEventListener("click", function () {
+  creator.mines = new Set();
+  applyCreateCellSize();
+  buildCreateGridDom();
+  updateCreateMineCounter();
+  qs("create-title-input").value = "";
+  qs("create-panel-size").style.display = "none";
+  qs("create-panel-place").style.display = "";
+  qs("create-place-eyebrow").textContent = creator.cols + " x " + creator.rows + " XX CLICK CELLS TO PLACE MINES";
+  qs("create-place-message").textContent = "";
+});
+
+qs("create-clear-btn").addEventListener("click", function () {
+  creator.mines.forEach(function (idx) {
+    if (creator.cellEls[idx]) creator.cellEls[idx].classList.remove("mine-placed");
+  });
+  creator.mines = new Set();
+  updateCreateMineCounter();
+});
+
+qs("create-back-btn").addEventListener("click", function () {
+  qs("create-panel-place").style.display = "none";
+  qs("create-panel-size").style.display = "";
+});
+
+function startCustomGame(cols, rows, mineSet) {
+  game.isDaily = false;
+  game.dailyKey = null;
+  game.dailyShapeLabel = "";
+  startGameCore("custom", cols, rows, mineSet.size, null);
+  game.fixedMinePositions = Array.from(mineSet);
+  document.querySelectorAll("#difficulty-select button").forEach(function (btn) {
+    btn.classList.remove("active");
+  });
+  qs("daily-info").style.display = "none";
+}
+
+qs("create-play-btn").addEventListener("click", function () {
+  if (creator.mines.size === 0) return;
+  startCustomGame(creator.cols, creator.rows, creator.mines);
+  showView("game");
+});
+
+function saveCustomMap() {
+  var msg = qs("create-place-message");
+  if (creator.mines.size === 0) return;
+  var payload = {
+    cols: creator.cols,
+    rows: creator.rows,
+    mines: Array.from(creator.mines),
+    title: qs("create-title-input").value.trim(),
+    username: session.username || "GUEST"
+  };
+  msg.textContent = "SAVING MAP...";
+  msg.className = "message-line";
+  apiRequest("/api/custom-map", "POST", payload, false).then(function (data) {
+    var url = location.origin + location.pathname + "?map=" + data.id;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () {
+        msg.textContent = "LINK COPIED: " + url;
+        msg.className = "message-line ok";
+      }).catch(function () {
+        msg.textContent = "MAP LINK: " + url;
+        msg.className = "message-line ok";
+      });
+    } else {
+      msg.textContent = "MAP LINK: " + url;
+      msg.className = "message-line ok";
+    }
+  }).catch(function (err) {
+    msg.textContent = "COULD NOT SAVE MAP: " + err.message;
+    msg.className = "message-line error";
+  });
+}
+
+qs("create-save-btn").addEventListener("click", saveCustomMap);
+
+function loadCustomMapFromLink(id) {
+  showView("create");
+  qs("create-panel-size").style.display = "none";
+  qs("create-panel-place").style.display = "";
+  qs("create-place-eyebrow").textContent = "LOADING SHARED MAP...";
+  apiRequest("/api/custom-map/" + id, "GET", null, false).then(function (data) {
+    var mineSet = new Set(data.mines);
+    startCustomGame(data.cols, data.rows, mineSet);
+    showView("game");
+    qs("result-message").textContent = "";
+  }).catch(function (err) {
+    qs("create-panel-place").style.display = "none";
+    qs("create-panel-size").style.display = "";
+    var msg = qs("create-size-message");
+    msg.textContent = "COULD NOT LOAD SHARED MAP: " + err.message;
+    msg.className = "message-line error";
+  });
+}
+
+/* ---------- Browse Maps: gallery, detail, likes, comments ---------- */
+
+var browseState = {
+  sort: "recent",
+  offset: 0,
+  limit: 20,
+  total: 0,
+  loading: false
+};
+
+var currentMapDetail = null;
+
+function formatMapDate(ts) {
+  return formatDate(ts);
+}
+
+function mapCardHtml(map) {
+  var title = map.title && map.title.length > 0 ? map.title : (map.cols + "x" + map.rows + " FIELD");
+  return (
+    "<div class=\"map-card\" data-id=\"" + map.id + "\">" +
+      "<div class=\"map-card-title\">" + escapeHtml(title) + "</div>" +
+      "<div class=\"map-card-meta\">" + map.cols + "x" + map.rows + " XX " + map.mineCount + " MINES XX BY " + escapeHtml(map.username) + "<br>" + formatMapDate(map.created) + "</div>" +
+      "<div class=\"map-card-stats\">" +
+        "<span>&#9829; " + map.likes + "</span>" +
+        "<span>&#9998; " + map.commentCount + "</span>" +
+      "</div>" +
+    "</div>"
+  );
+}
+
+function escapeHtml(str) {
+  var div = document.createElement("div");
+  div.textContent = str == null ? "" : String(str);
+  return div.innerHTML;
+}
+
+function loadMapGallery(reset) {
+  if (browseState.loading) return;
+  if (reset) {
+    browseState.offset = 0;
+    qs("browse-gallery").innerHTML = "";
+  }
+  browseState.loading = true;
+  var msg = qs("browse-message");
+  msg.textContent = "LOADING MAPS...";
+  msg.className = "message-line";
+  qs("browse-empty").style.display = "none";
+  apiRequest("/api/custom-maps?limit=" + browseState.limit + "&offset=" + browseState.offset + "&sort=" + browseState.sort, "GET", null, false).then(function (data) {
+    msg.textContent = "";
+    browseState.total = data.total || 0;
+    var gallery = qs("browse-gallery");
+    var maps = data.maps || [];
+    var fragment = document.createElement("div");
+    fragment.innerHTML = maps.map(mapCardHtml).join("");
+    while (fragment.firstChild) gallery.appendChild(fragment.firstChild);
+    browseState.offset += maps.length;
+    var hasMore = browseState.offset < browseState.total;
+    qs("browse-load-more-wrap").style.display = hasMore ? "" : "none";
+    if (browseState.offset === 0 || (reset && maps.length === 0)) {
+      qs("browse-empty").style.display = "";
+    }
+    browseState.loading = false;
+  }).catch(function (err) {
+    msg.textContent = "COULD NOT LOAD MAPS: " + err.message;
+    msg.className = "message-line error";
+    browseState.loading = false;
+  });
+}
+
+qs("browse-sort-tabs").addEventListener("click", function (event) {
+  var btn = event.target.closest("button");
+  if (!btn) return;
+  browseState.sort = btn.dataset.sort;
+  document.querySelectorAll("#browse-sort-tabs button").forEach(function (b) {
+    b.classList.toggle("active", b === btn);
+  });
+  loadMapGallery(true);
+});
+
+qs("browse-refresh-btn").addEventListener("click", function () { loadMapGallery(true); });
+qs("browse-load-more-btn").addEventListener("click", function () { loadMapGallery(false); });
+
+qs("browse-gallery").addEventListener("click", function (event) {
+  var card = event.target.closest(".map-card");
+  if (!card) return;
+  openMapDetail(card.dataset.id);
+});
+
+function buildMapDetailPreview(cols, rows, mineSet) {
+  var board = qs("map-detail-board");
+  board.innerHTML = "";
+  board.style.gridTemplateColumns = "repeat(" + cols + ", var(--cell-size))";
+  var fragment = document.createDocumentFragment();
+  for (var i = 0; i < cols * rows; i++) {
+    var div = document.createElement("div");
+    div.className = "cell";
+    fragment.appendChild(div);
+  }
+  board.appendChild(fragment);
+}
+
+function applyMapDetailCellSize(cols, rows) {
+  var available = Math.min(window.innerWidth - 64, 1040);
+  var heightBudget = window.innerHeight - 380;
+  var byWidth = Math.floor((available - 32) / cols);
+  var byHeight = Math.floor((heightBudget - 32) / rows);
+  var size = Math.min(byWidth, byHeight);
+  if (!isFinite(size) || size <= 0) size = 24;
+  size = Math.max(8, Math.min(30, size));
+  document.documentElement.style.setProperty("--cell-size", size + "px");
+}
+
+function renderMapDetailLikeState(liked, likes) {
+  var btn = qs("map-detail-like-btn");
+  btn.classList.toggle("liked", !!liked);
+  qs("map-detail-like-count").textContent = likes;
+}
+
+function renderCommentList(comments) {
+  var list = qs("comment-list");
+  if (!comments || comments.length === 0) {
+    list.innerHTML = "<div class=\"gallery-empty\">NO COMMENTS YET, SAY SOMETHING NICE (OR NOT)</div>";
+    return;
+  }
+  list.innerHTML = comments.map(function (c) {
+    return (
+      "<div class=\"comment-item\">" +
+        "<div class=\"comment-head\"><span class=\"comment-author\">" + escapeHtml(c.username) + "</span><span>" + formatMapDate(c.created) + "</span></div>" +
+        "<div class=\"comment-text\">" + escapeHtml(c.text) + "</div>" +
+      "</div>"
+    );
+  }).join("");
+}
+
+function openMapDetail(id) {
+  showView("map-detail");
+  currentMapDetail = null;
+  qs("map-detail-title").textContent = "LOADING MAP...";
+  qs("map-detail-meta").textContent = "";
+  qs("map-detail-board").innerHTML = "";
+  qs("comment-list").innerHTML = "";
+  qs("map-detail-message").textContent = "";
+  qs("comment-message").textContent = "";
+  renderMapDetailLikeState(false, 0);
+
+  apiRequest("/api/custom-map/" + id, "GET", null, false).then(function (data) {
+    currentMapDetail = data;
+    var title = data.title && data.title.length > 0 ? data.title : (data.cols + "x" + data.rows + " FIELD");
+    qs("map-detail-title").textContent = title;
+    qs("map-detail-meta").textContent = data.cols + " x " + data.rows + " XX " + data.mines.length + " MINES XX BY " + data.username + " XX " + formatMapDate(data.created);
+    applyMapDetailCellSize(data.cols, data.rows);
+    buildMapDetailPreview(data.cols, data.rows, new Set(data.mines));
+    return apiRequest("/api/custom-map/" + id + "/like", "GET", null, true);
+  }).then(function (likeData) {
+    renderMapDetailLikeState(likeData.liked, likeData.likes);
+    return apiRequest("/api/custom-map/" + id + "/comments", "GET", null, false);
+  }).then(function (commentData) {
+    renderCommentList(commentData.comments);
+  }).catch(function (err) {
+    qs("map-detail-title").textContent = "MAP NOT FOUND";
+    qs("map-detail-message").textContent = "COULD NOT LOAD MAP: " + err.message;
+    qs("map-detail-message").className = "message-line error";
+  });
+
+  var input = qs("comment-input");
+  if (session.username) {
+    input.disabled = false;
+    input.placeholder = "WRITE A COMMENT...";
+  } else {
+    input.disabled = true;
+    input.placeholder = "LOG IN TO LEAVE A COMMENT";
+  }
+}
+
+qs("map-detail-back-btn").addEventListener("click", function () { showView("browse"); });
+
+qs("map-detail-play-btn").addEventListener("click", function () {
+  if (!currentMapDetail) return;
+  startCustomGame(currentMapDetail.cols, currentMapDetail.rows, new Set(currentMapDetail.mines));
+  showView("game");
+});
+
+qs("map-detail-like-btn").addEventListener("click", function () {
+  if (!currentMapDetail) return;
+  var msg = qs("map-detail-message");
+  if (!session.token) {
+    msg.textContent = "LOG IN TO LIKE THIS MAP";
+    msg.className = "message-line error";
+    return;
+  }
+  apiRequest("/api/custom-map/" + currentMapDetail.id + "/like", "POST", null, true).then(function (data) {
+    renderMapDetailLikeState(data.liked, data.likes);
+    msg.textContent = "";
+  }).catch(function (err) {
+    msg.textContent = "COULD NOT UPDATE LIKE: " + err.message;
+    msg.className = "message-line error";
+  });
+});
+
+function submitComment() {
+  if (!currentMapDetail) return;
+  var input = qs("comment-input");
+  var msg = qs("comment-message");
+  var text = input.value.trim();
+  if (!session.token) {
+    msg.textContent = "LOG IN TO LEAVE A COMMENT";
+    msg.className = "message-line error";
+    return;
+  }
+  if (!text) {
+    msg.textContent = "COMMENT CANNOT BE EMPTY";
+    msg.className = "message-line error";
+    return;
+  }
+  msg.textContent = "POSTING...";
+  msg.className = "message-line";
+  apiRequest("/api/custom-map/" + currentMapDetail.id + "/comments", "POST", { text: text }, true).then(function (data) {
+    renderCommentList(data.comments);
+    input.value = "";
+    msg.textContent = "";
+  }).catch(function (err) {
+    msg.textContent = "COULD NOT POST COMMENT: " + err.message;
+    msg.className = "message-line error";
+  });
+}
+
+qs("comment-submit-btn").addEventListener("click", submitComment);
+qs("comment-input").addEventListener("keydown", function (event) {
+  if (event.key === "Enter") submitComment();
+});
 
 function applyTheme(theme) {
   THEME_LIST.forEach(function (name) {
@@ -2795,6 +3858,7 @@ function applySettings() {
   style.setProperty("--cell-gap", SETTINGS.cellGap + "px");
   style.setProperty("--number-font", SETTINGS.numberFont);
   style.setProperty("--number-font-weight", SETTINGS.numberWeight);
+  style.setProperty("--number-size", SETTINGS.numberSize);
   style.setProperty("--cell-cursor", SETTINGS.cursor);
   TIMER_PRECISION = SETTINGS.timerPrecision;
   updateTimerDisplay();
@@ -2821,6 +3885,8 @@ function populateSettingsControls() {
   qs("val-cell-gap").textContent = SETTINGS.cellGap + "px";
   qs("set-number-font").value = SETTINGS.numberFont;
   qs("set-number-weight").value = SETTINGS.numberWeight;
+  qs("set-number-size").value = SETTINGS.numberSize;
+  qs("val-number-size").textContent = Math.round(SETTINGS.numberSize * 100) + "%";
   qs("set-click-style").value = SETTINGS.clickStyle;
   qs("set-click-duration").value = SETTINGS.clickDuration;
   qs("val-click-duration").textContent = SETTINGS.clickDuration + "ms";
@@ -2851,6 +3917,12 @@ function bindSettingsControls() {
   });
   qs("set-number-font").addEventListener("change", function (e) { SETTINGS.numberFont = e.target.value; applySettings(); saveSettings(); });
   qs("set-number-weight").addEventListener("change", function (e) { SETTINGS.numberWeight = e.target.value; applySettings(); saveSettings(); });
+  qs("set-number-size").addEventListener("input", function (e) {
+    SETTINGS.numberSize = parseFloat(e.target.value);
+    qs("val-number-size").textContent = Math.round(SETTINGS.numberSize * 100) + "%";
+    applySettings();
+    saveSettings();
+  });
   qs("set-click-style").addEventListener("change", function (e) { SETTINGS.clickStyle = e.target.value; applySettings(); saveSettings(); });
   qs("set-click-duration").addEventListener("input", function (e) {
     SETTINGS.clickDuration = parseInt(e.target.value, 10);
@@ -3219,6 +4291,13 @@ function switchAuthTab(tab) {
   qs("tab-register").classList.toggle("active", tab === "register");
   qs("auth-login").style.display = tab === "login" ? "block" : "none";
   qs("auth-register").style.display = tab === "register" ? "block" : "none";
+  if (tab === "login" && !session.username) {
+    loginPad.resetPad();
+    loginPattern = null;
+    var loginStatus = qs("login-pattern-status");
+    loginStatus.textContent = "NO PATTERN SET";
+    loginStatus.className = "pattern-status";
+  }
 }
 
 qs("tab-login").addEventListener("click", function () { switchAuthTab("login"); });
@@ -3263,6 +4342,12 @@ function logOut() {
   localStorage.removeItem("ms_token");
   localStorage.removeItem("ms_username");
   renderAccountTag();
+  loginPad.resetPad();
+  loginPattern = null;
+  var loginStatus = qs("login-pattern-status");
+  loginStatus.textContent = "NO PATTERN SET";
+  loginStatus.className = "pattern-status";
+  qs("login-username").value = "";
 }
 
 function initSession() {
@@ -3296,6 +4381,11 @@ loadHighScoreBar();
 var replayParam = new URLSearchParams(location.search).get("replay");
 if (replayParam) {
   loadReplay(replayParam);
+}
+
+var mapParam = new URLSearchParams(location.search).get("map");
+if (mapParam) {
+  loadCustomMapFromLink(mapParam);
 }
 </script>
 </body>
