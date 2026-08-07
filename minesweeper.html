@@ -1681,6 +1681,8 @@
       grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
       gap: 16px;
       margin-bottom: 20px;
+      justify-content: center;
+      align-items: start;
     }
 
     .map-card {
@@ -1734,6 +1736,21 @@
       gap: 16px;
       flex-wrap: wrap;
       margin-bottom: 20px;
+      padding: 10px 0;
+    }
+
+    .gallery-toolbar .tabs {
+      margin-bottom: 0;
+      flex-wrap: wrap;
+    }
+
+    .gallery-toolbar .tabs + .tabs {
+      margin-left: auto;
+      margin-right: 8px;
+    }
+
+    .gallery-toolbar .ghost {
+      margin-left: auto;
     }
 
     .gallery-empty {
@@ -2129,11 +2146,15 @@
     <section id="view-browse" class="view">
       <div class="panel">
         <div class="eyebrow">NO DICKS PLS</div>
-        <h2 style="margin-bottom:20px;">BROWSE MAPS</h2>
+        <h2 style="margin-bottom:20px;">BROWSE SHARED CONTENT</h2>
         <div class="gallery-toolbar">
           <div class="tabs" id="browse-sort-tabs">
             <button data-sort="recent" class="active">NEWEST</button>
             <button data-sort="likes">MOST LIKED</button>
+          </div>
+          <div class="tabs" id="browse-tab-switcher">
+            <button data-tab="maps" class="active">MAPS</button>
+            <button data-tab="replays">REPLAYS</button>
           </div>
           <button class="ghost" id="browse-refresh-btn">REFRESH</button>
         </div>
@@ -2635,7 +2656,7 @@
       qs("nav-extra").classList.toggle("active", extraViews.indexOf(name) !== -1);
       if (name === "leaderboard") loadLeaderboard(currentLeaderboardDifficulty);
       if (name === "settings") populateSettingsControls();
-      if (name === "browse") loadMapGallery(true);
+      if (name === "browse") loadBrowseGallery(true);
       if (name === "vs" && session.username && !qs("vs-name-input").value) qs("vs-name-input").value = session.username;
     }
 
@@ -3187,6 +3208,16 @@
       for (var i = 0; i < game.cells.length; i++) renderCell(i);
     }
 
+    function triggerHaptics(pattern) {
+      if (navigator && navigator.vibrate) {
+        try {
+          navigator.vibrate(pattern);
+        } catch (err) {
+          // ignore unsupported vibration patterns
+        }
+      }
+    }
+
     function revealFrom(startIndex) {
       var stack = [startIndex];
       while (stack.length > 0) {
@@ -3197,6 +3228,7 @@
         game.revealedCount++;
         renderCell(i);
         applyClickFeedback(game.cellEls[i]);
+        triggerHaptics([10, 8, 18]);
         if (cell.mine) {
           triggerLoss(i);
           return;
@@ -3266,6 +3298,7 @@
     }
 
     function triggerLoss(explodedIndex) {
+      triggerHaptics([35, 20, 55]);
       game.status = "lost";
       game.explodedIndex = explodedIndex;
       stopTimer();
@@ -4574,17 +4607,18 @@
       });
     }
 
-    /* ---------- Browse Maps: gallery, detail, likes, comments ---------- */
+
 
     var browseState = {
       sort: "recent",
       offset: 0,
       limit: 20,
       total: 0,
-      loading: false
+      loading: false,
+      tab: "maps"
     };
 
-    var currentMapDetail = null;
+    var currentBrowseDetail = null;
 
     function formatMapDate(ts) {
       return formatDate(ts);
@@ -4593,12 +4627,26 @@
     function mapCardHtml(map) {
       var title = map.title && map.title.length > 0 ? map.title : (map.cols + "x" + map.rows + " FIELD");
       return (
-        "<div class=\"map-card\" data-id=\"" + map.id + "\">" +
+        "<div class=\"map-card\" data-kind=\"map\" data-id=\"" + map.id + "\">" +
         "<div class=\"map-card-title\">" + escapeHtml(title) + "</div>" +
         "<div class=\"map-card-meta\">" + map.cols + "x" + map.rows + " XX " + map.mineCount + " MINES XX BY " + escapeHtml(map.username) + "<br>" + formatMapDate(map.created) + "</div>" +
         "<div class=\"map-card-stats\">" +
         "<span>&#9829; " + map.likes + "</span>" +
         "<span>&#9998; " + map.commentCount + "</span>" +
+        "</div>" +
+        "</div>"
+      );
+    }
+
+    function replayCardHtml(replay) {
+      var title = (replay.username || "GUEST") + "'S REPLAY";
+      return (
+        "<div class=\"map-card\" data-kind=\"replay\" data-id=\"" + replay.id + "\">" +
+        "<div class=\"map-card-title\">" + escapeHtml(title) + "</div>" +
+        "<div class=\"map-card-meta\">" + (replay.difficulty || "REPLAY").toUpperCase() + " XX " + formatTime(replay.finalTimeMs || 0) + " XX BY " + escapeHtml(replay.username || "GUEST") + "<br>" + formatMapDate(replay.created) + "</div>" +
+        "<div class=\"map-card-stats\">" +
+        "<span>&#9829; " + (replay.likes || 0) + "</span>" +
+        "<span>&#9998; " + (replay.commentCount || 0) + "</span>" +
         "</div>" +
         "</div>"
       );
@@ -4610,7 +4658,7 @@
       return div.innerHTML;
     }
 
-    function loadMapGallery(reset) {
+    function loadBrowseGallery(reset) {
       if (browseState.loading) return;
       if (reset) {
         browseState.offset = 0;
@@ -4618,26 +4666,31 @@
       }
       browseState.loading = true;
       var msg = qs("browse-message");
-      msg.textContent = "LOADING MAPS...";
+      var loadingLabel = browseState.tab === "replays" ? "LOADING REPLAYS..." : "LOADING MAPS...";
+      msg.textContent = loadingLabel;
       msg.className = "message-line";
       qs("browse-empty").style.display = "none";
-      apiRequest("/api/custom-maps?limit=" + browseState.limit + "&offset=" + browseState.offset + "&sort=" + browseState.sort, "GET", null, false).then(function (data) {
+      var endpoint = browseState.tab === "replays" ? "/api/replays?limit=" + browseState.limit + "&offset=" + browseState.offset + "&sort=" + browseState.sort : "/api/custom-maps?limit=" + browseState.limit + "&offset=" + browseState.offset + "&sort=" + browseState.sort;
+      apiRequest(endpoint, "GET", null, false).then(function (data) {
         msg.textContent = "";
         browseState.total = data.total || 0;
         var gallery = qs("browse-gallery");
-        var maps = data.maps || [];
+        var items = browseState.tab === "replays" ? (data.replays || []) : (data.maps || []);
         var fragment = document.createElement("div");
-        fragment.innerHTML = maps.map(mapCardHtml).join("");
+        fragment.innerHTML = items.map(function (item) {
+          return browseState.tab === "replays" ? replayCardHtml(item) : mapCardHtml(item);
+        }).join("");
         while (fragment.firstChild) gallery.appendChild(fragment.firstChild);
-        browseState.offset += maps.length;
+        browseState.offset += items.length;
         var hasMore = browseState.offset < browseState.total;
         qs("browse-load-more-wrap").style.display = hasMore ? "" : "none";
-        if (browseState.offset === 0 || (reset && maps.length === 0)) {
+        if (browseState.offset === 0 || (reset && items.length === 0)) {
           qs("browse-empty").style.display = "";
+          qs("browse-empty").textContent = browseState.tab === "replays" ? "NO REPLAYS SHARED YET, FINISH A GAME AND SHARE ONE" : "NO MAPS SHARED YET, BE THE FIRST IN CREATE MODE";
         }
         browseState.loading = false;
       }).catch(function (err) {
-        msg.textContent = "COULD NOT LOAD MAPS: " + err.message;
+        msg.textContent = browseState.tab === "replays" ? "COULD NOT LOAD REPLAYS: " + err.message : "COULD NOT LOAD MAPS: " + err.message;
         msg.className = "message-line error";
         browseState.loading = false;
       });
@@ -4650,16 +4703,26 @@
       document.querySelectorAll("#browse-sort-tabs button").forEach(function (b) {
         b.classList.toggle("active", b === btn);
       });
-      loadMapGallery(true);
+      loadBrowseGallery(true);
     });
 
-    qs("browse-refresh-btn").addEventListener("click", function () { loadMapGallery(true); });
-    qs("browse-load-more-btn").addEventListener("click", function () { loadMapGallery(false); });
+    qs("browse-tab-switcher").addEventListener("click", function (event) {
+      var btn = event.target.closest("button");
+      if (!btn) return;
+      browseState.tab = btn.dataset.tab;
+      document.querySelectorAll("#browse-tab-switcher button").forEach(function (b) {
+        b.classList.toggle("active", b === btn);
+      });
+      loadBrowseGallery(true);
+    });
+
+    qs("browse-refresh-btn").addEventListener("click", function () { loadBrowseGallery(true); });
+    qs("browse-load-more-btn").addEventListener("click", function () { loadBrowseGallery(false); });
 
     qs("browse-gallery").addEventListener("click", function (event) {
       var card = event.target.closest(".map-card");
       if (!card) return;
-      openMapDetail(card.dataset.id);
+      openBrowseDetail(card.dataset.kind || "map", card.dataset.id);
     });
 
     function buildMapDetailPreview(cols, rows, mineSet) {
@@ -4670,6 +4733,23 @@
       for (var i = 0; i < cols * rows; i++) {
         var div = document.createElement("div");
         div.className = "cell";
+        fragment.appendChild(div);
+      }
+      board.appendChild(fragment);
+    }
+
+    function buildReplayDetailPreview(cols, rows, minePositions) {
+      var board = qs("map-detail-board");
+      board.innerHTML = "";
+      board.style.gridTemplateColumns = "repeat(" + cols + ", var(--cell-size))";
+      var fragment = document.createDocumentFragment();
+      var mineSet = new Set(minePositions || []);
+      for (var i = 0; i < cols * rows; i++) {
+        var div = document.createElement("div");
+        div.className = "cell";
+        if (mineSet.has(i)) {
+          div.classList.add("revealed", "mine");
+        }
         fragment.appendChild(div);
       }
       board.appendChild(fragment);
@@ -4708,33 +4788,46 @@
       }).join("");
     }
 
-    function openMapDetail(id) {
+    function openBrowseDetail(kind, id) {
       showView("map-detail");
-      currentMapDetail = null;
-      qs("map-detail-title").textContent = "LOADING MAP...";
+      currentBrowseDetail = null;
+      qs("map-detail-title").textContent = kind === "replay" ? "LOADING REPLAY..." : "LOADING MAP...";
       qs("map-detail-meta").textContent = "";
       qs("map-detail-board").innerHTML = "";
       qs("comment-list").innerHTML = "";
       qs("map-detail-message").textContent = "";
       qs("comment-message").textContent = "";
+      qs("map-detail-play-btn").textContent = kind === "replay" ? "OPEN REPLAY" : "PLAY THIS MAP";
       renderMapDetailLikeState(false, 0);
 
-      apiRequest("/api/custom-map/" + id, "GET", null, false).then(function (data) {
-        currentMapDetail = data;
-        var title = data.title && data.title.length > 0 ? data.title : (data.cols + "x" + data.rows + " FIELD");
-        qs("map-detail-title").textContent = title;
-        qs("map-detail-meta").textContent = data.cols + " x " + data.rows + " XX " + data.mines.length + " MINES XX BY " + data.username + " XX " + formatMapDate(data.created);
-        applyMapDetailCellSize(data.cols, data.rows);
-        buildMapDetailPreview(data.cols, data.rows, new Set(data.mines));
-        return apiRequest("/api/custom-map/" + id + "/like", "GET", null, true);
+      var detailEndpoint = kind === "replay" ? "/api/replay/" + id : "/api/custom-map/" + id;
+      var likeEndpoint = kind === "replay" ? "/api/replay/" + id + "/like" : "/api/custom-map/" + id + "/like";
+      var commentEndpoint = kind === "replay" ? "/api/replay/" + id + "/comments" : "/api/custom-map/" + id + "/comments";
+
+      apiRequest(detailEndpoint, "GET", null, false).then(function (data) {
+        currentBrowseDetail = data;
+        currentBrowseDetail.kind = kind;
+        if (kind === "replay") {
+          qs("map-detail-title").textContent = (data.username || "GUEST") + "'S REPLAY";
+          qs("map-detail-meta").textContent = (data.difficulty || "REPLAY").toUpperCase() + " XX " + formatTime(data.finalTimeMs || 0) + " XX " + (data.result === "won" ? "CLEARED" : "DETONATED") + " XX BY " + (data.username || "GUEST") + " XX " + formatMapDate(data.created);
+          applyMapDetailCellSize(data.cols, data.rows);
+          buildReplayDetailPreview(data.cols, data.rows, data.minePositions || []);
+        } else {
+          var title = data.title && data.title.length > 0 ? data.title : (data.cols + "x" + data.rows + " FIELD");
+          qs("map-detail-title").textContent = title;
+          qs("map-detail-meta").textContent = data.cols + " x " + data.rows + " XX " + data.mines.length + " MINES XX BY " + data.username + " XX " + formatMapDate(data.created);
+          applyMapDetailCellSize(data.cols, data.rows);
+          buildMapDetailPreview(data.cols, data.rows, new Set(data.mines));
+        }
+        return apiRequest(likeEndpoint, "GET", null, true);
       }).then(function (likeData) {
         renderMapDetailLikeState(likeData.liked, likeData.likes);
-        return apiRequest("/api/custom-map/" + id + "/comments", "GET", null, false);
+        return apiRequest(commentEndpoint, "GET", null, false);
       }).then(function (commentData) {
         renderCommentList(commentData.comments);
       }).catch(function (err) {
-        qs("map-detail-title").textContent = "MAP NOT FOUND";
-        qs("map-detail-message").textContent = "COULD NOT LOAD MAP: " + err.message;
+        qs("map-detail-title").textContent = kind === "replay" ? "REPLAY NOT FOUND" : "MAP NOT FOUND";
+        qs("map-detail-message").textContent = kind === "replay" ? "COULD NOT LOAD REPLAY: " + err.message : "COULD NOT LOAD MAP: " + err.message;
         qs("map-detail-message").className = "message-line error";
       });
 
@@ -4751,20 +4844,26 @@
     qs("map-detail-back-btn").addEventListener("click", function () { showView("browse"); });
 
     qs("map-detail-play-btn").addEventListener("click", function () {
-      if (!currentMapDetail) return;
-      startCustomGame(currentMapDetail.cols, currentMapDetail.rows, new Set(currentMapDetail.mines));
+      if (!currentBrowseDetail) return;
+      if (currentBrowseDetail.kind === "replay") {
+        showView("replay");
+        loadReplay(currentBrowseDetail.id);
+        return;
+      }
+      startCustomGame(currentBrowseDetail.cols, currentBrowseDetail.rows, new Set(currentBrowseDetail.mines));
       showView("game");
     });
 
     qs("map-detail-like-btn").addEventListener("click", function () {
-      if (!currentMapDetail) return;
+      if (!currentBrowseDetail) return;
       var msg = qs("map-detail-message");
       if (!session.token) {
-        msg.textContent = "LOG IN TO LIKE THIS MAP";
+        msg.textContent = currentBrowseDetail.kind === "replay" ? "LOG IN TO LIKE THIS REPLAY" : "LOG IN TO LIKE THIS MAP";
         msg.className = "message-line error";
         return;
       }
-      apiRequest("/api/custom-map/" + currentMapDetail.id + "/like", "POST", null, true).then(function (data) {
+      var likeEndpoint = currentBrowseDetail.kind === "replay" ? "/api/replay/" + currentBrowseDetail.id + "/like" : "/api/custom-map/" + currentBrowseDetail.id + "/like";
+      apiRequest(likeEndpoint, "POST", null, true).then(function (data) {
         renderMapDetailLikeState(data.liked, data.likes);
         msg.textContent = "";
       }).catch(function (err) {
@@ -4774,7 +4873,7 @@
     });
 
     function submitComment() {
-      if (!currentMapDetail) return;
+      if (!currentBrowseDetail) return;
       var input = qs("comment-input");
       var msg = qs("comment-message");
       var text = input.value.trim();
@@ -4790,7 +4889,8 @@
       }
       msg.textContent = "POSTING...";
       msg.className = "message-line";
-      apiRequest("/api/custom-map/" + currentMapDetail.id + "/comments", "POST", { text: text }, true).then(function (data) {
+      var commentEndpoint = currentBrowseDetail.kind === "replay" ? "/api/replay/" + currentBrowseDetail.id + "/comments" : "/api/custom-map/" + currentBrowseDetail.id + "/comments";
+      apiRequest(commentEndpoint, "POST", { text: text }, true).then(function (data) {
         renderCommentList(data.comments);
         input.value = "";
         msg.textContent = "";
