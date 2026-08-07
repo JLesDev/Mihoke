@@ -244,16 +244,6 @@ body.theme-pastel .lock-node {
 .outlook-disguise .outlook-close:hover {
   background: #d4d4d4;
 }
-  --readout-bg: #02343F;
-  --readout-fg: #F0EDCC;
-  --grid-line: #E3DFB8;
-  --cell-unrevealed: #F0EDCC;
-  --cell-hover: #E4DFAC;
-  background-color: #FBF9EC;
-  background-image:
-    repeating-linear-gradient(0deg, #E3DFB8 0, #E3DFB8 1px, transparent 1px, transparent 32px),
-    repeating-linear-gradient(90deg, #E3DFB8 0, #E3DFB8 1px, transparent 1px, transparent 32px);
-}
 
 body.theme-sage-plum {
   --ink: #331B3F;
@@ -2742,6 +2732,55 @@ function buildGridDom() {
   board.appendChild(fragment);
 }
 
+function revealSingleCell(index) {
+  var cell = game.cells[index];
+  if (!cell || cell.void || cell.revealed || cell.flagged) return false;
+  cell.revealed = true;
+  game.revealedCount++;
+  renderCell(index);
+  applyClickFeedback(game.cellEls[index]);
+  if (cell.mine) {
+    triggerLoss(index);
+    return false;
+  }
+  checkWinCondition();
+  return true;
+}
+
+function getSafeOpeningIndex() {
+  var centerRow = Math.floor(game.rows / 2);
+  var centerCol = Math.floor(game.cols / 2);
+  var centerIndex = centerRow * game.cols + centerCol;
+  if (game.cells[centerIndex] && !game.cells[centerIndex].void && !game.cells[centerIndex].mine) return centerIndex;
+  var bestIndex = -1;
+  var bestDistance = Infinity;
+  for (var i = 0; i < game.cells.length; i++) {
+    var cell = game.cells[i];
+    if (!cell || cell.void || cell.mine) continue;
+    var row = Math.floor(i / game.cols);
+    var col = i % game.cols;
+    var distance = Math.abs(col - centerCol) + Math.abs(row - centerRow);
+    if (distance < bestDistance || (distance === bestDistance && (bestIndex === -1 || i < bestIndex))) {
+      bestDistance = distance;
+      bestIndex = i;
+    }
+  }
+  return bestIndex;
+}
+
+function revealSafeOpeningCell() {
+  if (!game.fixedMinePositions) return;
+  placeMines(-1);
+  var safeIndex = getSafeOpeningIndex();
+  if (safeIndex === -1) return;
+  game.firstClickDone = true;
+  game.status = "active";
+  updateStatusConsole();
+  startTimer();
+  game.replayLog.push({ t: 0, type: "reveal", index: safeIndex });
+  revealSingleCell(safeIndex);
+}
+
 function startGameCore(difficultyKey, cols, rows, mines, mask) {
   game.difficulty = difficultyKey;
   game.cols = cols;
@@ -2767,10 +2806,10 @@ function startGameCore(difficultyKey, cols, rows, mines, mask) {
   game.explodedIndex = -1;
   game.minePositions = [];
   game.replayLog = [];
-  game.fixedMinePositions = null;
   stopTimer();
   applyCellSize();
   buildGridDom();
+  revealSafeOpeningCell();
   updateMineCounter();
   updateStatusConsole();
   updateTimerDisplay();
@@ -2782,6 +2821,7 @@ function newGame(difficultyKey) {
   game.isDaily = false;
   game.dailyKey = null;
   game.dailyShapeLabel = "";
+  game.fixedMinePositions = null;
   startGameCore(difficultyKey, config.cols, config.rows, config.mines, null);
   document.querySelectorAll("#difficulty-select button").forEach(function (btn) {
     btn.classList.toggle("active", btn.dataset.difficulty === difficultyKey);
@@ -2795,6 +2835,7 @@ function startDailyChallenge() {
   game.isDaily = true;
   game.dailyKey = dateKey;
   game.dailyShapeLabel = config.shapeLabel;
+  game.fixedMinePositions = null;
   startGameCore("daily-" + dateKey, config.cols, config.rows, config.mines, config.mask);
   document.querySelectorAll("#difficulty-select button").forEach(function (btn) {
     btn.classList.toggle("active", btn.dataset.difficulty === "daily");
@@ -4171,8 +4212,8 @@ function startCustomGame(cols, rows, mineSet) {
   game.isDaily = false;
   game.dailyKey = null;
   game.dailyShapeLabel = "";
-  startGameCore("custom", cols, rows, mineSet.size, null);
   game.fixedMinePositions = Array.from(mineSet);
+  startGameCore("custom", cols, rows, mineSet.size, null);
   document.querySelectorAll("#difficulty-select button").forEach(function (btn) {
     btn.classList.remove("active");
   });
